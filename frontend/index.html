@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RenalAI - Système Médical Intelligent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* UTILS */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+
+        /* AUTH PAGES */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        }
+
+        .auth-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card h1 {
+            margin: 0 0 0.5rem;
+            color: var(--primary);
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .auth-card p {
+            text-align: center;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* FORMS */
+        .form-group { margin-bottom: 1.25rem; }
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        button.secondary { background: var(--secondary); }
+        button.success { background: var(--success); }
+        button.danger { background: var(--danger); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* APP LAYOUT */
+        .app-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        aside {
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-link {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        main { padding: 2rem 3rem; overflow-y: auto; }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .user-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        /* CARDS & TABLES */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 { margin-top: 0; font-size: 1.1rem; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid var(--background);
+            color: var(--secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--background);
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-approved { background: #d1fae5; color: #065f46; }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal {
+            background: white;
+            border-radius: 1.5rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUTHENTICATION VIEW -->
+    <div id="auth-view" class="auth-container">
+        <!-- Login Card -->
+        <div id="login-card" class="auth-card">
+            <h1>RenalAI</h1>
+            <p>Connectez-vous pour continuer</p>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Adresse Email</label>
+                    <input type="email" id="login-email" placeholder="email@exemple.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="login-btn">Se connecter</button>
+                <p class="mt-4" style="font-size: 0.9rem;">
+                    Pas de compte ? <a href="#" onclick="toggleAuth('signup')">S'inscrire</a>
+                </p>
+            </form>
+        </div>
+
+        <!-- Signup Card -->
+        <div id="signup-card" class="auth-card hidden">
+            <h1>Créer un compte</h1>
+            <p>Inscrivez-vous pour rejoindre l'équipe</p>
+            <form onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Prénom & Nom</label>
+                    <input type="text" id="reg-name" placeholder="Dr. John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Adresse Email</label>
+                    <input type="email" id="reg-email" placeholder="email@exemple.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="reg-password" required>
+                </div>
+                <div class="form-group">
+                    <label>Votre Rôle</label>
+                    <select id="reg-role">
+                        <option value="doctor">Médecin</option>
+                        <option value="assistant">Assistant</option>
+                    </select>
+                </div>
+                <button type="submit" id="signup-btn">S'inscrire</button>
+                <p class="mt-4" style="font-size: 0.9rem;">
+                    Déjà un compte ? <a href="#" onclick="toggleAuth('login')">Se connecter</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <div id="app-view" class="app-layout hidden">
+        <aside>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 3rem;">
+                🏥 RenalAI
+            </div>
+            
+            <nav id="sidebar-nav">
+                <!-- Dynamic Nav Links -->
+            </nav>
+
+            <div style="margin-top: auto;">
+                <button onclick="handleLogout()" class="secondary" style="width: auto; padding: 0.5rem 1rem;">
+                    Déconnexion
+                </button>
+            </div>
+        </aside>
+
+        <main>
+            <div class="header-bar">
+                <h1 id="view-title">Dashboard</h1>
+                <div class="user-badge" id="current-user-info">Utilisateur</div>
+            </div>
+
+            <div id="dashboard-content">
+                <!-- Dynamic Content Loads Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL CONTAINER -->
+    <div id="modal-container" class="modal-overlay hidden">
+        <div class="modal" id="modal-body">
+            <!-- Modal Content Loads Here -->
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIG & STATE ---
+        const AUTH_API = 'http://localhost:8001/api/auth/users/';
+        const PATIENT_API = 'http://localhost:8002/api/patients/';
+        const CONSULTATION_API = 'http://localhost:8002/api/consultations/';
+        const AI_API = 'http://localhost:8003/api/analyze';
+
+        let currentUser = null;
+        let currentView = 'home';
+
+        // --- AUTH LOGIC ---
+        function toggleAuth(view) {
+            document.getElementById('login-card').classList.toggle('hidden', view !== 'login');
+            document.getElementById('signup-card').classList.toggle('hidden', view !== 'signup');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.textContent = "Vérification...";
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch(AUTH_API + 'login/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    currentUser = data.user;
+                    localStorage.setItem('renal_user', JSON.stringify(currentUser));
+                    showApp();
+                } else {
+                    alert(data.error || "Erreur de connexion");
+                }
+            } catch (err) {
+                alert("Service d'authentification indisponible.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Se connecter";
+            }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const btn = document.getElementById('signup-btn');
+            btn.disabled = true;
+
+            const nameParts = document.getElementById('reg-name').value.split(' ');
+            const data = {
+                username: document.getElementById('reg-email').value.split('@')[0] + Math.floor(Math.random()*1000),
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value,
+                role: document.getElementById('reg-role').value,
+                first_name: nameParts[0],
+                last_name: nameParts.slice(1).join(' ') || "User"
+            };
+
+            try {
+                const res = await fetch(AUTH_API + 'signup/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert("Compte créé avec succès ! Votre compte doit maintenant être approuvé par l'administrateur.");
+                    toggleAuth('login');
+                } else {
+                    const errs = await res.json();
+                    alert(JSON.stringify(errs));
+                }
+            } catch (err) {
+                alert("Erreur lors de l'inscription.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('renal_user');
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+        }
+
+        // --- APP NAVIGATION ---
+        function showApp() {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            document.getElementById('current-user-info').textContent = `${currentUser.first_name} (${currentUser.role})`;
+            
+            setupSidebar();
+            loadDashboard();
+        }
+
+        function setupSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            nav.innerHTML = '';
+            
+            const links = [
+                { id: 'dashboard', label: 'Tableau de bord', icon: '🏠', roles: ['admin', 'doctor', 'assistant'] },
+            ];
+
+            if (currentUser.role === 'admin') {
+                links.push({ id: 'approvals', label: 'Approbations', icon: '✔️', roles: ['admin'] });
+                links.push({ id: 'staff', label: 'Gestion Staff', icon: '👥', roles: ['admin'] });
+            } else if (currentUser.role === 'doctor') {
+                links.push({ id: 'my-patients', label: 'Mes Patients', icon: '📁', roles: ['doctor'] });
+            } else if (currentUser.role === 'assistant') {
+                links.push({ id: 'register-patient', label: 'Nouveau Patient', icon: '➕', roles: ['assistant'] });
+                links.push({ id: 'all-patients', label: 'Tous les Patients', icon: '📋', roles: ['assistant'] });
+            }
+
+            links.forEach(link => {
+                const el = document.createElement('div');
+                el.className = `nav-link ${currentView === link.id ? 'active' : ''}`;
+                el.innerHTML = `<span>${link.icon}</span> ${link.label}`;
+                el.onclick = () => {
+                    currentView = link.id;
+                    setupSidebar();
+                    loadView();
+                };
+                nav.appendChild(el);
+            });
+        }
+
+        // --- VIEW CONTROLLER ---
+        function loadDashboard() {
+            currentView = 'dashboard';
+            loadView();
+        }
+
+        async function loadView() {
+            const container = document.getElementById('dashboard-content');
+            const title = document.getElementById('view-title');
+            container.innerHTML = '<p>Chargement...</p>';
+
+            switch(currentView) {
+                case 'dashboard':
+                    title.textContent = "Tableau de bord";
+                    renderDashboard(container);
+                    break;
+                case 'approvals':
+                    title.textContent = "Approbations en attente";
+                    renderApprovals(container);
+                    break;
+                case 'staff':
+                    title.textContent = "Gestion du personnel";
+                    renderStaff(container);
+                    break;
+                case 'my-patients':
+                    title.textContent = "Mes Patients";
+                    renderDoctorPatients(container);
+                    break;
+                case 'register-patient':
+                    title.textContent = "Enregistrer un Patient";
+                    renderRegisterPatient(container);
+                    break;
+                case 'all-patients':
+                    title.textContent = "Annuaire Patients";
+                    renderAllPatients(container);
+                    break;
+            }
+        }
+
+        // --- DASHBOARDS RENDERING ---
+        
+        function renderDashboard(container) {
+            container.innerHTML = `
+                <div class="grid flex" style="gap: 1.5rem; flex-wrap: wrap;">
+                    <div class="card" style="flex: 1; min-width: 300px;">
+                        <h3>Bienvenue, ${currentUser.first_name}</h3>
+                        <p>Vous êtes connecté en tant que <strong>${currentUser.role}</strong>.</p>
+                        <p style="color: var(--secondary);">Utilisez le menu latéral pour naviguer dans vos fonctionnalités spécifiques.</p>
+                    </div>
+                    <div class="card" style="width: 300px;">
+                        <h3>Statistiques</h3>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">--</div>
+                        <p style="margin:0">Action requises</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- ADMIN VIEWS ---
+        async function renderApprovals(container) {
+            try {
+                const res = await fetch(AUTH_API);
+                const users = await res.json();
+                const pending = users.filter(u => u.status === 'pending');
+
+                if (pending.length === 0) {
+                    container.innerHTML = '<div class="card"><p>Aucune demande en attente.</p></div>';
+                    return;
+                }
+
+                let html = '<div class="card"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Actions</th></tr></thead><tbody>';
+                pending.forEach(u => {
+                    html += `
+                        <tr>
+                            <td>${u.first_name} ${u.last_name}</td>
+                            <td>${u.email}</td>
+                            <td>${u.role}</td>
+                            <td class="flex gap-2">
+                                <button class="success" onclick="approveUser(${u.id})" style="padding: 0.4rem;">Approuver</button>
+                                <button class="danger" onclick="rejectUser(${u.id})" style="padding: 0.4rem;">Refuser</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = '<p>Erreur lors du chargement.</p>'; }
+        }
+
+        async function approveUser(id) {
+            await fetch(`${AUTH_API}${id}/approve/`, { method: 'POST' });
+            loadView();
+        }
+
+        async function rejectUser(id) {
+            if(confirm("Refuser et supprimer ce compte ?")) {
+                await fetch(`${AUTH_API}${id}/reject/`, { method: 'POST' });
+                loadView();
+            }
+        }
+
+        async function renderStaff(container) {
+            try {
+                const res = await fetch(AUTH_API);
+                const users = await res.json();
+                const staff = users.filter(u => u.role !== 'admin');
+
+                let html = '<div class="card"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+                staff.forEach(u => {
+                    html += `
+                        <tr>
+                            <td>${u.first_name} ${u.last_name}</td>
+                            <td>${u.email}</td>
+                            <td>${u.role}</td>
+                            <td><span class="badge badge-${u.status}">${u.status}</span></td>
+                            <td>
+                                <button class="danger" onclick="deleteUser(${u.id})" style="padding: 0.4rem; width: auto;">Supprimer</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = '<p>Erreur lors du chargement.</p>'; }
+        }
+
+        async function deleteUser(id) {
+            if(confirm("Supprimer définitivement cet utilisateur ?")) {
+                await fetch(`${AUTH_API}${id}/`, { method: 'DELETE' });
+                loadView();
+            }
+        }
+
+        // --- DOCTOR VIEWS ---
+        async function renderDoctorPatients(container) {
+            try {
+                const res = await fetch(`${PATIENT_API}?doctor_id=${currentUser.id}`);
+                const patients = await res.json();
+
+                if (patients.length === 0) {
+                    container.innerHTML = '<div class="card"><p>Aucun patient assigné.</p></div>';
+                    return;
+                }
+
+                let html = '<div class="card"><table><thead><tr><th>Patient</th><th>Date Naissance</th><th>Dernier examen</th><th>Actions</th></tr></thead><tbody>';
+                patients.forEach(p => {
+                    html += `
+                        <tr>
+                            <td><strong>${p.first_name} ${p.last_name}</strong></td>
+                            <td>${p.date_of_birth}</td>
+                            <td>${new Date(p.updated_at).toLocaleDateString()}</td>
+                            <td>
+                                <button onclick="openPatientModal(${p.id})" style="padding: 0.4rem; width: auto;">Détails & Consultation</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = '<p>Erreur.</p>'; }
+        }
+
+        async function openPatientModal(id) {
+            const res = await fetch(`${PATIENT_API}${id}/`);
+            const p = await res.json();
+            
+            const cres = await fetch(`${CONSULTATION_API}?patient_id=${id}`);
+            const consultations = await cres.json();
+
+            const modal = document.getElementById('modal-container');
+            const body = document.getElementById('modal-body');
+            modal.classList.remove('hidden');
+
+            body.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <h2>Dossier Patient: ${p.first_name} ${p.last_name}</h2>
+                    <button onclick="closeModal()" class="secondary" style="width: auto;">Fermer</button>
+                </div>
+                
+                <div class="grid flex gap-2 mt-4" style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <div style="flex: 1;">
+                        <h3>Historique des consultations</h3>
+                        ${consultations.length === 0 ? '<p>Aucun historique.</p>' : ''}
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            ${consultations.map(c => `
+                                <div class="card" style="padding: 1rem; background: var(--background);">
+                                    <div class="flex justify-between">
+                                        <strong>${new Date(c.date).toLocaleDateString()}</strong>
+                                        <span class="badge badge-approved">${c.ai_result} (${c.ai_confidence}%)</span>
+                                    </div>
+                                    <p style="font-size: 0.85rem; margin-top: 0.5rem;">${c.medical_notes}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1; border-left: 1px solid var(--border); padding-left: 1.5rem;">
+                        <h3>Nouvelle Consultation</h3>
+                        <form onsubmit="handleNewConsultation(event, ${p.id})">
+                            <div class="form-group">
+                                <label>Image Scanner (Simulé)</label>
+                                <input type="file" id="scan-file" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Observations</label>
+                                <textarea id="scan-notes" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" id="submit-consult-btn">Analyser & Enregistrer</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function handleNewConsultation(e, patientId) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-consult-btn');
+            btn.disabled = true;
+            btn.textContent = "Analyse IA en cours...";
+
+            try {
+                // 1. Call AI Service (Mocking file upload)
+                const aiRes = await fetch(AI_API, {
+                    method: 'POST',
+                    body: new FormData() // Empty form data for mock
+                });
+                const aiData = await aiRes.json();
+
+                // 2. Save Consultation
+                const data = {
+                    patient: patientId,
+                    doctor_id: currentUser.id,
+                    scanner_image_url: "mock_image_path.jpg",
+                    ai_result: aiData.ai_result,
+                    ai_confidence: aiData.ai_confidence,
+                    medical_notes: document.getElementById('scan-notes').value
+                };
+
+                await fetch(CONSULTATION_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                alert(`Analyse terminée : ${aiData.ai_result} (Confiance: ${aiData.ai_confidence}%)`);
+                openPatientModal(patientId); // Refresh modal
+            } catch (err) {
+                alert("Erreur service IA.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Analyser & Enregistrer";
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        // --- ASSISTANT VIEWS ---
+        async function renderRegisterPatient(container) {
+            // Get list of doctors for the dropdown
+            const ares = await fetch(AUTH_API);
+            const users = await ares.json();
+            const doctors = users.filter(u => u.role === 'doctor' && u.status === 'approved');
+
+            container.innerHTML = `
+                <div class="card" style="max-width: 500px; margin: 0 auto;">
+                    <form onsubmit="handleRegisterPatient(event)">
+                        <div class="form-group">
+                            <label>Prénom</label>
+                            <input type="text" id="p-first" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nom</label>
+                            <input type="text" id="p-last" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date de Naissance</label>
+                            <input type="date" id="p-dob" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Médecin Référent</label>
+                            <select id="p-doctor" required>
+                                <option value="">Choisir un médecin...</option>
+                                ${doctors.map(d => `<option value="${d.id}">${d.first_name} ${d.last_name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <button type="submit" id="p-save-btn">Enregistrer le Patient</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        async function handleRegisterPatient(e) {
+            e.preventDefault();
+            const btn = document.getElementById('p-save-btn');
+            btn.disabled = true;
+
+            const data = {
+                first_name: document.getElementById('p-first').value,
+                last_name: document.getElementById('p-last').value,
+                date_of_birth: document.getElementById('p-dob').value,
+                assigned_doctor_id: document.getElementById('p-doctor').value,
+                contact_info: "Non spécifié"
+            };
+
+            const res = await fetch(PATIENT_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert("Patient enregistré !");
+                currentView = 'all-patients';
+                loadView();
+            } else {
+                alert("Erreur lors de l'enregistrement.");
+                btn.disabled = false;
+            }
+        }
+
+        async function renderAllPatients(container) {
+            try {
+                const res = await fetch(PATIENT_API);
+                const patients = await res.json();
+                
+                const ares = await fetch(AUTH_API);
+                const users = await ares.json();
+                const doctorMap = {};
+                users.forEach(u => doctorMap[u.id] = `${u.first_name} ${u.last_name}`);
+
+                let html = '<div class="card"><table><thead><tr><th>Nom</th><th>Date Naissance</th><th>Médecin Assigné</th></tr></thead><tbody>';
+                patients.forEach(p => {
+                    html += `
+                        <tr>
+                            <td><strong>${p.first_name} ${p.last_name}</strong></td>
+                            <td>${p.date_of_birth}</td>
+                            <td>${doctorMap[p.assigned_doctor_id] || 'Non assigné'}</td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            } catch (e) { container.innerHTML = '<p>Erreur.</p>'; }
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            const saved = localStorage.getItem('renal_user');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                showApp();
+            }
+        };
+    </script>
+</body>
+
+</html>
